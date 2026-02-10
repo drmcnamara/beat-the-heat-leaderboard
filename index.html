@@ -1,0 +1,1041 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Beat The Heat Podcast — Leaderboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0a0a0a;
+            --surface: #111111;
+            --surface-2: #1a1a1a;
+            --border: #222222;
+            --border-light: #2a2a2a;
+            --text: #f5f5f5;
+            --text-muted: #888888;
+            --text-dim: #555555;
+            --accent: #ff4d00;
+            --accent-glow: rgba(255, 77, 0, 0.15);
+            --gold: #ffd700;
+            --silver: #c0c0c0;
+            --bronze: #cd7f32;
+            --heat-1: #ff4d00;
+            --heat-2: #ff6b2b;
+            --heat-3: #ff8c55;
+            --success: #22c55e;
+            --danger: #ef4444;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            -webkit-font-smoothing: antialiased;
+            min-height: 100vh;
+        }
+
+        /* Subtle heat shimmer at top */
+        .heat-gradient {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 300px;
+            background: radial-gradient(ellipse at 50% -50%, rgba(255, 77, 0, 0.08) 0%, transparent 70%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .container {
+            max-width: 860px;
+            margin: 0 auto;
+            padding: 0 24px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Header */
+        header {
+            padding: 80px 0 20px;
+            text-align: center;
+        }
+
+        .logo-mark {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 24px;
+        }
+
+        .logo-mark .flame {
+            font-size: 28px;
+            line-height: 1;
+        }
+
+        .logo-mark span {
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            color: var(--accent);
+        }
+
+        h1 {
+            font-size: clamp(42px, 7vw, 72px);
+            font-weight: 900;
+            letter-spacing: -2px;
+            line-height: 0.95;
+            margin-bottom: 20px;
+        }
+
+        h1 .heat {
+            background: linear-gradient(135deg, var(--heat-1), var(--heat-2), var(--heat-3));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .tagline {
+            font-size: 16px;
+            color: var(--text-muted);
+            line-height: 1.6;
+            max-width: 520px;
+            margin: 0 auto 32px;
+            font-weight: 400;
+        }
+
+        /* About section */
+        .about-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 32px;
+            margin-bottom: 48px;
+        }
+
+        .about-card .label {
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: var(--accent);
+            margin-bottom: 16px;
+        }
+
+        .about-card p {
+            color: var(--text-muted);
+            font-size: 15px;
+            line-height: 1.7;
+            margin-bottom: 12px;
+        }
+
+        .about-card p:last-of-type {
+            margin-bottom: 0;
+        }
+
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1px;
+            background: var(--border);
+            border-radius: 12px;
+            overflow: hidden;
+            margin-top: 24px;
+        }
+
+        .stat {
+            background: var(--surface-2);
+            padding: 20px;
+            text-align: center;
+        }
+
+        .stat .number {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        .stat .unit {
+            font-size: 12px;
+            color: var(--text-dim);
+            margin-top: 4px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Host */
+        .host-section {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 20px 24px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            margin-bottom: 48px;
+        }
+
+        .host-avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--heat-1), var(--heat-3));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+
+        .host-info {
+            flex: 1;
+        }
+
+        .host-info .name {
+            font-weight: 700;
+            font-size: 15px;
+        }
+
+        .host-info .role {
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        /* Leaderboard */
+        .leaderboard-header {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            margin-bottom: 16px;
+        }
+
+        .leaderboard-header h2 {
+            font-size: 28px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+        }
+
+        .leaderboard-header .count {
+            font-size: 13px;
+            color: var(--text-dim);
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .leaderboard-subtext {
+            font-size: 13px;
+            color: var(--text-dim);
+            margin-bottom: 24px;
+        }
+
+        /* Table */
+        .leaderboard-table {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            overflow: hidden;
+            margin-bottom: 48px;
+        }
+
+        .table-header {
+            display: grid;
+            grid-template-columns: 56px 1fr 140px 100px;
+            padding: 14px 24px;
+            border-bottom: 1px solid var(--border);
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--text-dim);
+        }
+
+        .table-row {
+            display: grid;
+            grid-template-columns: 56px 1fr 140px 100px;
+            padding: 18px 24px;
+            align-items: center;
+            border-bottom: 1px solid var(--border);
+            transition: background 0.2s;
+        }
+
+        .table-row:last-child {
+            border-bottom: none;
+        }
+
+        .table-row:hover {
+            background: var(--surface-2);
+        }
+
+        .table-row.rank-1 {
+            background: rgba(255, 215, 0, 0.03);
+        }
+
+        .rank {
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 700;
+            font-size: 14px;
+            color: var(--text-dim);
+        }
+
+        .rank-1 .rank { color: var(--gold); }
+        .rank-2 .rank { color: var(--silver); }
+        .rank-3 .rank { color: var(--bronze); }
+
+        .medal {
+            display: inline-block;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 24px;
+            font-size: 12px;
+        }
+
+        .rank-1 .medal { background: rgba(255, 215, 0, 0.15); }
+        .rank-2 .medal { background: rgba(192, 192, 192, 0.15); }
+        .rank-3 .medal { background: rgba(205, 127, 50, 0.15); }
+
+        .guest-info {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .guest-name {
+            font-weight: 600;
+            font-size: 15px;
+        }
+
+        a.guest-name {
+            color: var(--text);
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+
+        a.guest-name:hover {
+            color: var(--accent);
+        }
+
+        .guest-title {
+            font-size: 12px;
+            color: var(--text-dim);
+        }
+
+        .time-bar-cell {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .time-bar-track {
+            flex: 1;
+            height: 4px;
+            background: var(--border);
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .time-bar-fill {
+            height: 100%;
+            border-radius: 2px;
+            background: linear-gradient(90deg, var(--heat-1), var(--heat-3));
+            transition: width 1s ease-out;
+        }
+
+        .time-bar-fill.completed {
+            background: var(--success);
+        }
+
+        .time-value {
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 600;
+            font-size: 14px;
+            min-width: 50px;
+            text-align: right;
+        }
+
+        .status-badge {
+            font-size: 11px;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 6px;
+            text-align: center;
+            white-space: nowrap;
+        }
+
+        .status-badge.completed {
+            background: rgba(34, 197, 94, 0.1);
+            color: var(--success);
+        }
+
+        .status-badge.tapped {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger);
+        }
+
+        .status-badge.unknown {
+            background: rgba(136, 136, 136, 0.1);
+            color: var(--text-dim);
+        }
+
+        /* Links / Socials */
+        .section-label {
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: var(--text-dim);
+            margin-bottom: 16px;
+        }
+
+        .social-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 8px;
+            margin-bottom: 64px;
+        }
+
+        .social-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 18px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            text-decoration: none;
+            color: var(--text);
+            font-size: 13px;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .social-link:hover {
+            border-color: var(--border-light);
+            background: var(--surface-2);
+        }
+
+        .social-link svg {
+            width: 18px;
+            height: 18px;
+            flex-shrink: 0;
+            fill: var(--text-muted);
+        }
+
+        /* Footer */
+        footer {
+            padding: 32px 0 48px;
+            border-top: 1px solid var(--border);
+            text-align: center;
+        }
+
+        footer p {
+            font-size: 12px;
+            color: var(--text-dim);
+        }
+
+        footer a {
+            color: var(--accent);
+            text-decoration: none;
+        }
+
+        /* Responsive */
+        @media (max-width: 640px) {
+            header {
+                padding: 48px 0 16px;
+            }
+
+            .table-header,
+            .table-row {
+                grid-template-columns: 40px 1fr 100px;
+                padding: 14px 16px;
+            }
+
+            .table-header .col-status,
+            .table-row .status-badge {
+                display: none;
+            }
+
+            .about-card {
+                padding: 24px;
+            }
+
+            .stats-row {
+                grid-template-columns: 1fr;
+            }
+
+            .host-section {
+                padding: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="heat-gradient"></div>
+
+    <div class="container">
+        <header>
+            <div class="logo-mark">
+                <span>Beat The Heat</span>
+            </div>
+            <h1>The <span class="heat">Heat</span><br>Leaderboard</h1>
+            <p class="tagline">Todd Anderson and his guests sweat it out in a Sisu sauna starting at 160&deg;F, cranking up every 5 minutes to a blistering 230&deg;F. Wrong trivia answers mean water on the rocks. Can they last 30 minutes?</p>
+        </header>
+
+        <!-- About -->
+        <div class="about-card">
+            <div class="label">About the Show</div>
+            <p>Beat The Heat is a podcast hosted by Todd Anderson &mdash; former Michigan State walk-on, elite performance coach, and founder of Dream Recovery. Based in Nashville, TN, the show puts guests through the ultimate endurance challenge inside a Sisu sauna.</p>
+            <p>Each episode starts at 160&deg;F and climbs to 230&deg;F over 30 minutes. Todd fires trivia questions at his guests throughout &mdash; every wrong answer means water on the rocks, intensifying the burn. The question: who can Beat The Heat?</p>
+            <div class="stats-row">
+                <div class="stat">
+                    <div class="number">160&deg;</div>
+                    <div class="unit">Starting Temp</div>
+                </div>
+                <div class="stat">
+                    <div class="number">230&deg;</div>
+                    <div class="unit">Max Temp</div>
+                </div>
+                <div class="stat">
+                    <div class="number">30:00</div>
+                    <div class="unit">Target Time</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Host -->
+        <div class="host-section">
+            <div class="host-avatar">TA</div>
+            <div class="host-info">
+                <div class="name">Todd Anderson</div>
+                <div class="role">Host &middot; Founder of Dream Recovery &middot; Nashville, TN</div>
+            </div>
+        </div>
+
+        <!-- Leaderboard -->
+        <div class="leaderboard-header">
+            <h2>Leaderboard</h2>
+            <span class="count">32 guests</span>
+        </div>
+        <p class="leaderboard-subtext">Ranked by time survived in the sauna. 30:00 = Beat The Heat.</p>
+
+        <div class="leaderboard-table">
+            <div class="table-header">
+                <span>#</span>
+                <span>Guest</span>
+                <span>Time</span>
+                <span class="col-status">Status</span>
+            </div>
+
+            <!-- T1. Judah Akers -->
+            <div class="table-row rank-1">
+                <span class="rank"><span class="medal">T1</span></span>
+                <div class="guest-info">
+                    <a class="guest-name" href="https://www.youtube.com/watch?v=SkHlSh3FjgM" target="_blank" rel="noopener">Judah Akers</a>
+                    <span class="guest-title">Judah and The Lion</span>
+                </div>
+                <div class="time-bar-cell">
+                    <div class="time-bar-track"><div class="time-bar-fill completed" style="width:100%"></div></div>
+                    <span class="time-value">30:00</span>
+                </div>
+                <span class="status-badge completed">Beat It</span>
+            </div>
+
+            <!-- T1. Brooke & Sydney Wells -->
+            <div class="table-row rank-1">
+                <span class="rank"><span class="medal">T1</span></span>
+                <div class="guest-info">
+                    <a class="guest-name" href="https://www.youtube.com/watch?v=RlA3zH_bLUU" target="_blank" rel="noopener">Brooke &amp; Sydney Wells</a>
+                    <span class="guest-title">CrossFit Legends</span>
+                </div>
+                <div class="time-bar-cell">
+                    <div class="time-bar-track"><div class="time-bar-fill completed" style="width:100%"></div></div>
+                    <span class="time-value">30:00</span>
+                </div>
+                <span class="status-badge completed">Beat It</span>
+            </div>
+
+            <!-- T1. Sara Blakely -->
+            <div class="table-row rank-1">
+                <span class="rank"><span class="medal">T1</span></span>
+                <div class="guest-info">
+                    <a class="guest-name" href="https://www.youtube.com/watch?v=40sqdOenu0w" target="_blank" rel="noopener">Sara Blakely</a>
+                    <span class="guest-title">Founder of Spanx &amp; Sneex</span>
+                </div>
+                <div class="time-bar-cell">
+                    <div class="time-bar-track"><div class="time-bar-fill completed" style="width:100%"></div></div>
+                    <span class="time-value">30:00</span>
+                </div>
+                <span class="status-badge completed">Beat It</span>
+            </div>
+
+            <!-- T1. Mike Posner -->
+            <div class="table-row rank-1">
+                <span class="rank"><span class="medal">T1</span></span>
+                <div class="guest-info">
+                    <a class="guest-name" href="https://www.youtube.com/watch?v=DOhVAFzQ8_U" target="_blank" rel="noopener">Mike Posner</a>
+                    <span class="guest-title">Artist &middot; &ldquo;I Took a Pill in Ibiza&rdquo;</span>
+                </div>
+                <div class="time-bar-cell">
+                    <div class="time-bar-track"><div class="time-bar-fill completed" style="width:100%"></div></div>
+                    <span class="time-value">30:00</span>
+                </div>
+                <span class="status-badge completed">Beat It</span>
+            </div>
+
+            <!-- T1. Buttery Bros -->
+            <div class="table-row rank-1">
+                <span class="rank"><span class="medal">T1</span></span>
+                <div class="guest-info">
+                    <a class="guest-name" href="https://www.youtube.com/watch?v=cO4W_ZR8o6s" target="_blank" rel="noopener">Buttery Bros</a>
+                    <span class="guest-title">CrossFit Content Creators</span>
+                </div>
+                <div class="time-bar-cell">
+                    <div class="time-bar-track"><div class="time-bar-fill completed" style="width:100%"></div></div>
+                    <span class="time-value">30:00</span>
+                </div>
+                <span class="status-badge completed">Beat It</span>
+            </div>
+
+            <!-- T1. Michael Smolanoff -->
+            <div class="table-row rank-1">
+                <span class="rank"><span class="medal">T1</span></span>
+                <div class="guest-info">
+                    <a class="guest-name" href="https://www.youtube.com/watch?v=lFw0xq_FS5c" target="_blank" rel="noopener">Michael Smolanoff</a>
+                    <span class="guest-title">Viral Fitness Coach</span>
+                </div>
+                <div class="time-bar-cell">
+                    <div class="time-bar-track"><div class="time-bar-fill completed" style="width:100%"></div></div>
+                    <span class="time-value">30:00</span>
+                </div>
+                <span class="status-badge completed">Beat It</span>
+            </div>
+
+            <!-- T1. Nick Bare -->
+            <div class="table-row rank-1">
+                <span class="rank"><span class="medal">T1</span></span>
+                <div class="guest-info">
+                    <a class="guest-name" href="https://www.youtube.com/watch?v=rFPEo8dp69U" target="_blank" rel="noopener">Nick Bare</a>
+                    <span class="guest-title">Entrepreneur &middot; Bare Performance Nutrition</span>
+                </div>
+                <div class="time-bar-cell">
+                    <div class="time-bar-track"><div class="time-bar-fill completed" style="width:100%"></div></div>
+                    <span class="time-value">30:00</span>
+                </div>
+                <span class="status-badge completed">Beat It</span>
+            </div>
+
+            <!-- T1. Dr. Jeremy London -->
+            <div class="table-row rank-1">
+                <span class="rank"><span class="medal">T1</span></span>
+                <div class="guest-info">
+                    <a class="guest-name" href="https://www.youtube.com/watch?v=TcuU9kFCMCE" target="_blank" rel="noopener">Dr. Jeremy London</a>
+                    <span class="guest-title">Physician</span>
+                </div>
+                <div class="time-bar-cell">
+                    <div class="time-bar-track"><div class="time-bar-fill completed" style="width:100%"></div></div>
+                    <span class="time-value">30:00</span>
+                </div>
+                <span class="status-badge completed">Beat It</span>
+            </div>
+
+            <!-- T1. Kendall Toole -->
+            <div class="table-row rank-1">
+                <span class="rank"><span class="medal">T1</span></span>
+                <div class="guest-info">
+                    <a class="guest-name" href="https://www.youtube.com/watch?v=x2fXmBgvOCo" target="_blank" rel="noopener">Kendall Toole</a>
+                    <span class="guest-title">Peloton Instructor</span>
+                </div>
+                <div class="time-bar-cell">
+                    <div class="time-bar-track"><div class="time-bar-fill completed" style="width:100%"></div></div>
+                    <span class="time-value">30:00</span>
+                </div>
+                <span class="status-badge completed">Beat It</span>
+            </div>
+
+            <!-- T1. Eric Hinman & Pete Nelson -->
+            <div class="table-row rank-1">
+                <span class="rank"><span class="medal">T1</span></span>
+                <div class="guest-info">
+                    <a class="guest-name" href="https://www.youtube.com/watch?v=MzWzMTmCdaw" target="_blank" rel="noopener">Eric Hinman &amp; Pete Nelson</a>
+                    <span class="guest-title"></span>
+                </div>
+                <div class="time-bar-cell">
+                    <div class="time-bar-track"><div class="time-bar-fill completed" style="width:100%"></div></div>
+                    <span class="time-value">30:00</span>
+                </div>
+                <span class="status-badge completed">Beat It</span>
+            </div>
+
+            <!-- T1. Sahil Bloom -->
+            <div class="table-row rank-1">
+                <span class="rank"><span class="medal">T1</span></span>
+                <div class="guest-info">
+                    <a class="guest-name" href="https://www.youtube.com/watch?v=H7xVazlmAg8" target="_blank" rel="noopener">Sahil Bloom</a>
+                    <span class="guest-title">Entrepreneur &middot; Creator</span>
+                </div>
+                <div class="time-bar-cell">
+                    <div class="time-bar-track"><div class="time-bar-fill completed" style="width:100%"></div></div>
+                    <span class="time-value">30:00</span>
+                </div>
+                <span class="status-badge completed">Beat It</span>
+            </div>
+
+            <!-- T1. Kadin Kerns -->
+            <div class="table-row rank-1">
+                <span class="rank"><span class="medal">T1</span></span>
+                <div class="guest-info">
+                    <a class="guest-name" href="https://www.youtube.com/watch?v=VvB8tLWFJyc" target="_blank" rel="noopener">Kadin Kerns</a>
+                    <span class="guest-title"></span>
+                </div>
+                <div class="time-bar-cell">
+                    <div class="time-bar-track"><div class="time-bar-fill completed" style="width:100%"></div></div>
+                    <span class="time-value">30:00</span>
+                </div>
+                <span class="status-badge completed">Beat It</span>
+            </div>
+
+            <!-- T1. Miles Burris -->
+            <div class="table-row rank-1">
+                <span class="rank"><span class="medal">T1</span></span>
+                <div class="guest-info">
+                    <a class="guest-name" href="https://www.youtube.com/watch?v=Ik4JckkRSdI" target="_blank" rel="noopener">Miles Burris</a>
+                    <span class="guest-title">NFL Linebacker Turned Actor</span>
+                </div>
+                <div class="time-bar-cell">
+                    <div class="time-bar-track"><div class="time-bar-fill completed" style="width:100%"></div></div>
+                    <span class="time-value">30:00</span>
+                </div>
+                <span class="status-badge completed">Beat It</span>
+            </div>
+
+            <!-- T1. Sam Christine & Ian Schine -->
+            <div class="table-row rank-1">
+                <span class="rank"><span class="medal">T1</span></span>
+                <div class="guest-info">
+                    <a class="guest-name" href="https://www.youtube.com/watch?v=CqloLWzt0Ao" target="_blank" rel="noopener">Sam Christine &amp; Ian Schine</a>
+                    <span class="guest-title">Navy SEAL &amp; Fitness Creator</span>
+                </div>
+                <div class="time-bar-cell">
+                    <div class="time-bar-track"><div class="time-bar-fill completed" style="width:100%"></div></div>
+                    <span class="time-value">30:00</span>
+                </div>
+                <span class="status-badge completed">Beat It</span>
+            </div>
+
+            <!-- T1. Le'Veon Bell -->
+            <div class="table-row rank-1">
+                <span class="rank"><span class="medal">T1</span></span>
+                <div class="guest-info">
+                    <a class="guest-name" href="https://www.youtube.com/watch?v=ntlVjlRV8Qw" target="_blank" rel="noopener">Le'Veon Bell</a>
+                    <span class="guest-title">NFL Running Back</span>
+                </div>
+                <div class="time-bar-cell">
+                    <div class="time-bar-track"><div class="time-bar-fill completed" style="width:100%"></div></div>
+                    <span class="time-value">30:00</span>
+                </div>
+                <span class="status-badge completed">Beat It</span>
+            </div>
+
+            <!-- T1. Hannah Brown & Adam Woolard -->
+            <div class="table-row rank-1">
+                <span class="rank"><span class="medal">T1</span></span>
+                <div class="guest-info">
+                    <a class="guest-name" href="https://www.youtube.com/watch?v=p8tpMinwyCw" target="_blank" rel="noopener">Hannah Brown &amp; Adam Woolard</a>
+                    <span class="guest-title">The Bachelorette &amp; Fianc&eacute;</span>
+                </div>
+                <div class="time-bar-cell">
+                    <div class="time-bar-track"><div class="time-bar-fill completed" style="width:100%"></div></div>
+                    <span class="time-value">30:00</span>
+                </div>
+                <span class="status-badge completed">Beat It</span>
+            </div>
+
+            <!-- T1. Rich Froning -->
+            <div class="table-row rank-1">
+                <span class="rank"><span class="medal">T1</span></span>
+                <div class="guest-info">
+                    <a class="guest-name" href="https://www.youtube.com/watch?v=eh1r-7Fi0Fc" target="_blank" rel="noopener">Rich Froning</a>
+                    <span class="guest-title">CrossFit GOAT</span>
+                </div>
+                <div class="time-bar-cell">
+                    <div class="time-bar-track"><div class="time-bar-fill completed" style="width:100%"></div></div>
+                    <span class="time-value">30:00</span>
+                </div>
+                <span class="status-badge completed">Beat It</span>
+            </div>
+
+            <!-- T1. Fred Beyer -->
+            <div class="table-row rank-1">
+                <span class="rank"><span class="medal">T1</span></span>
+                <div class="guest-info">
+                    <a class="guest-name" href="https://www.youtube.com/watch?v=9zdgTye1xos" target="_blank" rel="noopener">Fred Beyer</a>
+                    <span class="guest-title"></span>
+                </div>
+                <div class="time-bar-cell">
+                    <div class="time-bar-track"><div class="time-bar-fill completed" style="width:100%"></div></div>
+                    <span class="time-value">30:00</span>
+                </div>
+                <span class="status-badge completed">Beat It</span>
+            </div>
+
+            <!-- T1. Luke Hopkins -->
+            <div class="table-row rank-1">
+                <span class="rank"><span class="medal">T1</span></span>
+                <div class="guest-info">
+                    <a class="guest-name" href="https://www.youtube.com/watch?v=e1di3xFPNpE" target="_blank" rel="noopener">Luke Hopkins</a>
+                    <span class="guest-title"></span>
+                </div>
+                <div class="time-bar-cell">
+                    <div class="time-bar-track"><div class="time-bar-fill completed" style="width:100%"></div></div>
+                    <span class="time-value">30:00</span>
+                </div>
+                <span class="status-badge completed">Beat It</span>
+            </div>
+
+            <!-- T1. Shawn Johnson & Andrew East -->
+            <div class="table-row rank-1">
+                <span class="rank"><span class="medal">T1</span></span>
+                <div class="guest-info">
+                    <a class="guest-name" href="https://www.youtube.com/watch?v=2rAx1IkPbBY" target="_blank" rel="noopener">Shawn Johnson &amp; Andrew East</a>
+                    <span class="guest-title">Olympic Gymnast &amp; NFL Player</span>
+                </div>
+                <div class="time-bar-cell">
+                    <div class="time-bar-track"><div class="time-bar-fill completed" style="width:100%"></div></div>
+                    <span class="time-value">30:00</span>
+                </div>
+                <span class="status-badge completed">Beat It</span>
+            </div>
+
+            <!-- T1. Jesse Itzler -->
+            <div class="table-row rank-1">
+                <span class="rank"><span class="medal">T1</span></span>
+                <div class="guest-info">
+                    <a class="guest-name" href="https://www.youtube.com/watch?v=DmCnkWQXXuo" target="_blank" rel="noopener">Jesse Itzler</a>
+                    <span class="guest-title">Entrepreneur &middot; Co-Owner, Atlanta Hawks</span>
+                </div>
+                <div class="time-bar-cell">
+                    <div class="time-bar-track"><div class="time-bar-fill completed" style="width:100%"></div></div>
+                    <span class="time-value">30:00</span>
+                </div>
+                <span class="status-badge completed">Beat It</span>
+            </div>
+
+            <!-- T1. Sean Brady -->
+            <div class="table-row rank-1">
+                <span class="rank"><span class="medal">T1</span></span>
+                <div class="guest-info">
+                    <a class="guest-name" href="https://www.youtube.com/watch?v=yc_e8-Ci6-o" target="_blank" rel="noopener">Sean Brady</a>
+                    <span class="guest-title">UFC Fighter</span>
+                </div>
+                <div class="time-bar-cell">
+                    <div class="time-bar-track"><div class="time-bar-fill completed" style="width:100%"></div></div>
+                    <span class="time-value">30:00</span>
+                </div>
+                <span class="status-badge completed">Beat It</span>
+            </div>
+
+            <!-- 23. Chadd Wright — 29:00 (1 min short) -->
+            <div class="table-row">
+                <span class="rank">23</span>
+                <div class="guest-info">
+                    <a class="guest-name" href="https://www.youtube.com/watch?v=kVV1HYATMT4" target="_blank" rel="noopener">Chadd Wright</a>
+                    <span class="guest-title">Navy SEAL</span>
+                </div>
+                <div class="time-bar-cell">
+                    <div class="time-bar-track"><div class="time-bar-fill" style="width:97%"></div></div>
+                    <span class="time-value">29:00</span>
+                </div>
+                <span class="status-badge tapped">Tapped Out</span>
+            </div>
+
+            <!-- 24. Taylor John Smith — 28:55 -->
+            <div class="table-row">
+                <span class="rank">24</span>
+                <div class="guest-info">
+                    <a class="guest-name" href="https://www.youtube.com/watch?v=2Jmh7bKUv_A" target="_blank" rel="noopener">Taylor John Smith</a>
+                    <span class="guest-title">A24 Actor</span>
+                </div>
+                <div class="time-bar-cell">
+                    <div class="time-bar-track"><div class="time-bar-fill" style="width:96%"></div></div>
+                    <span class="time-value">28:55</span>
+                </div>
+                <span class="status-badge tapped">Tapped Out</span>
+            </div>
+
+            <!-- 25. Cole LaBrant — 28:43 -->
+            <div class="table-row">
+                <span class="rank">25</span>
+                <div class="guest-info">
+                    <a class="guest-name" href="https://www.youtube.com/watch?v=RUZ0XoPckaI" target="_blank" rel="noopener">Cole LaBrant</a>
+                    <span class="guest-title">Content Creator</span>
+                </div>
+                <div class="time-bar-cell">
+                    <div class="time-bar-track"><div class="time-bar-fill" style="width:96%"></div></div>
+                    <span class="time-value">28:43</span>
+                </div>
+                <span class="status-badge tapped">Tapped Out</span>
+            </div>
+
+            <!-- 26. Michael Chandler — 28:43 -->
+            <div class="table-row">
+                <span class="rank">26</span>
+                <div class="guest-info">
+                    <a class="guest-name" href="https://www.youtube.com/watch?v=97uUGqbt3u4" target="_blank" rel="noopener">Michael Chandler</a>
+                    <span class="guest-title">UFC Fighter</span>
+                </div>
+                <div class="time-bar-cell">
+                    <div class="time-bar-track"><div class="time-bar-fill" style="width:96%"></div></div>
+                    <span class="time-value">28:43</span>
+                </div>
+                <span class="status-badge tapped">Tapped Out</span>
+            </div>
+
+            <!-- 27. Devon Levesque — 28:00 (2 min short) -->
+            <div class="table-row">
+                <span class="rank">27</span>
+                <div class="guest-info">
+                    <a class="guest-name" href="https://www.youtube.com/watch?v=lA4h3ENsKiM" target="_blank" rel="noopener">Devon Levesque</a>
+                    <span class="guest-title">Founder of PROMIX</span>
+                </div>
+                <div class="time-bar-cell">
+                    <div class="time-bar-track"><div class="time-bar-fill" style="width:93%"></div></div>
+                    <span class="time-value">28:00</span>
+                </div>
+                <span class="status-badge tapped">Tapped Out</span>
+            </div>
+
+            <!-- 28. Evan Slaughter — 27:45 -->
+            <div class="table-row">
+                <span class="rank">28</span>
+                <div class="guest-info">
+                    <a class="guest-name" href="https://www.youtube.com/watch?v=0idEYni3Rbs" target="_blank" rel="noopener">Evan Slaughter</a>
+                    <span class="guest-title">Santa Special</span>
+                </div>
+                <div class="time-bar-cell">
+                    <div class="time-bar-track"><div class="time-bar-fill" style="width:93%"></div></div>
+                    <span class="time-value">27:45</span>
+                </div>
+                <span class="status-badge tapped">Tapped Out</span>
+            </div>
+
+            <!-- 29. Ian Fonz — 27:18 -->
+            <div class="table-row">
+                <span class="rank">29</span>
+                <div class="guest-info">
+                    <a class="guest-name" href="https://www.youtube.com/watch?v=K2-y0SJQcnQ" target="_blank" rel="noopener">Ian Fonz</a>
+                    <span class="guest-title"></span>
+                </div>
+                <div class="time-bar-cell">
+                    <div class="time-bar-track"><div class="time-bar-fill" style="width:91%"></div></div>
+                    <span class="time-value">27:18</span>
+                </div>
+                <span class="status-badge tapped">Tapped Out</span>
+            </div>
+
+            <!-- 30. Ken Rideout — 25:56 -->
+            <div class="table-row">
+                <span class="rank">30</span>
+                <div class="guest-info">
+                    <a class="guest-name" href="https://www.youtube.com/watch?v=eQDN8qe8_Es" target="_blank" rel="noopener">Ken Rideout</a>
+                    <span class="guest-title">Marathon Champion</span>
+                </div>
+                <div class="time-bar-cell">
+                    <div class="time-bar-track"><div class="time-bar-fill" style="width:86%"></div></div>
+                    <span class="time-value">25:56</span>
+                </div>
+                <span class="status-badge tapped">Tapped Out</span>
+            </div>
+
+            <!-- 31. Cody Lewis Smith — 22:12 -->
+            <div class="table-row">
+                <span class="rank">31</span>
+                <div class="guest-info">
+                    <a class="guest-name" href="https://www.youtube.com/watch?v=xmKu8rDoMSU" target="_blank" rel="noopener">Cody Lewis Smith</a>
+                    <span class="guest-title">Comedian</span>
+                </div>
+                <div class="time-bar-cell">
+                    <div class="time-bar-track"><div class="time-bar-fill" style="width:74%"></div></div>
+                    <span class="time-value">22:12</span>
+                </div>
+                <span class="status-badge tapped">Tapped Out</span>
+            </div>
+
+            <!-- 32. Kaitlyn Bristowe — confirmed 17 min -->
+            <div class="table-row">
+                <span class="rank">32</span>
+                <div class="guest-info">
+                    <a class="guest-name" href="https://www.youtube.com/watch?v=DAmXSVmet6k" target="_blank" rel="noopener">Kaitlyn Bristowe</a>
+                    <span class="guest-title">The Bachelorette &middot; DWTS Champion</span>
+                </div>
+                <div class="time-bar-cell">
+                    <div class="time-bar-track"><div class="time-bar-fill" style="width:57%"></div></div>
+                    <span class="time-value">17:00</span>
+                </div>
+                <span class="status-badge tapped">Tapped Out</span>
+            </div>
+        </div>
+
+        <p class="leaderboard-subtext" style="margin-bottom: 48px; font-style: italic;">Guests ranked T1 completed the full 30-minute challenge. Remaining times are from episode durations or confirmed sources. Leaderboard updated periodically.</p>
+
+        <!-- Social Links -->
+        <div class="section-label">Watch &amp; Listen</div>
+        <div class="social-grid">
+            <a href="https://podcasts.apple.com/us/podcast/beat-the-heat/id1761841507" target="_blank" rel="noopener" class="social-link">
+                <svg viewBox="0 0 24 24"><path d="M18.77 12.64c-.02-2.77 2.26-4.1 2.37-4.18-1.29-1.89-3.3-2.15-4.02-2.18-1.71-.17-3.34 1.01-4.21 1.01-.87 0-2.21-.99-3.63-.96-1.87.03-3.59 1.09-4.55 2.76-1.94 3.37-.5 8.36 1.39 11.09.93 1.34 2.03 2.84 3.47 2.79 1.4-.06 1.92-.9 3.61-.9 1.69 0 2.17.9 3.63.87 1.5-.02 2.45-1.36 3.35-2.71 1.06-1.55 1.49-3.06 1.52-3.14-.03-.01-2.92-1.12-2.93-4.45zM16.07 4.68c.77-.93 1.28-2.22 1.14-3.51-1.1.04-2.44.73-3.23 1.66-.71.82-1.33 2.13-1.16 3.39 1.23.1 2.48-.62 3.25-1.54z"/></svg>
+                Apple Podcasts
+            </a>
+            <a href="https://open.spotify.com/show/5xrN7DJZbMHYBJ3mn8OK8X" target="_blank" rel="noopener" class="social-link">
+                <svg viewBox="0 0 24 24"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/></svg>
+                Spotify
+            </a>
+            <a href="https://www.youtube.com/@BeatTheHeatPodcast" target="_blank" rel="noopener" class="social-link">
+                <svg viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+                YouTube
+            </a>
+            <a href="https://www.instagram.com/beattheheatpodcast/" target="_blank" rel="noopener" class="social-link">
+                <svg viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>
+                Instagram
+            </a>
+            <a href="https://www.beattheheatpodcast.com/" target="_blank" rel="noopener" class="social-link">
+                <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/></svg>
+                Website
+            </a>
+            <a href="https://www.instagram.com/toddanderson42_/" target="_blank" rel="noopener" class="social-link">
+                <svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+                Todd Anderson
+            </a>
+        </div>
+
+        <footer>
+            <p>Beat The Heat Podcast &copy; 2024&ndash;2025 &middot; Hosted by <a href="https://www.toddanderson42.com/" target="_blank" rel="noopener">Todd Anderson</a> &middot; Nashville, TN</p>
+        </footer>
+    </div>
+
+    <!-- Animate bars on load -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const bars = document.querySelectorAll('.time-bar-fill');
+            bars.forEach(bar => {
+                const width = bar.style.width;
+                bar.style.width = '0%';
+                requestAnimationFrame(() => {
+                    requestAnimationFrame(() => {
+                        bar.style.width = width;
+                    });
+                });
+            });
+        });
+    </script>
+</body>
+</html>
